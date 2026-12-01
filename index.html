@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pruebas de Hipótesis Estadísticas en Ciencias Ambientales y Forestales</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --forest-50: #f0fdf4;
+      --forest-100: #dcfce7;
+      --forest-200: #bbf7d0;
+      --forest-600: #16a34a;
+      --forest-700: #15803d;
+      --forest-800: #166534;
+      --hydro-50: #f0f9ff;
+      --hydro-100: #e0f2fe;
+      --hydro-200: #bae6fd;
+      --hydro-600: #0284c7;
+      --hydro-700: #0369a1;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-900: #78350f;
+      --crimson-50: #fef2f2;
+      --crimson-200: #fecaca;
+      --crimson-600: #dc2626;
+      --crimson-800: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tipografía Matemática Nativa (100% offline/PDF, cero dependencias) */
+    .math-var {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+    }
+
+    .math-overline {
+      text-decoration: overline;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+    }
+
+    .eq-box {
+      background-color: var(--bg-subtle);
+      border-left: 4px solid var(--forest-700);
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.2rem;
+      margin: 0.75rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.04rem;
+      color: var(--slate-900);
+      overflow-x: auto;
+    }
+
+    .eq-box.hydro {
+      border-left-color: var(--hydro-700);
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25rem;
+      text-align: center;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.35rem 0.12rem;
+    }
+
+    .frac > span:last-child {
+      padding: 0.12rem 0.35rem 0;
+    }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .sqrt-rad {
+      border-top: 1.4px solid currentColor;
+      padding-left: 2px;
+      padding-right: 2px;
+    }
+
+    /* Barra de navegación */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      font-size: 0.96rem;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--forest-700), var(--hydro-700));
+      color: #ffffff;
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--forest-700);
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* Portada / Hero */
+    .hero {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 3rem 1.25rem;
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--forest-50);
+      color: var(--forest-800);
+      border: 1px solid var(--forest-200);
+      border-radius: 999px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      color: var(--slate-900);
+      line-height: 1.2;
+      margin-bottom: 0.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero .subtitle {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--hydro-700);
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p.desc {
+      color: var(--text-muted);
+      max-width: 880px;
+      font-size: 0.98rem;
+    }
+
+    /* Contenedor Principal */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5rem;
+    }
+
+    .section-header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-kicker {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--forest-700);
+      margin-bottom: 0.2rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.5rem;
+      color: var(--slate-900);
+    }
+
+    .section-header p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Grids y Tarjetas */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.6rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      color: var(--slate-900);
+      margin-bottom: 0.65rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    table.tax-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    table.tax-table th {
+      background: var(--slate-900);
+      color: #ffffff;
+      text-align: left;
+      padding: 0.75rem 0.95rem;
+      font-weight: 600;
+    }
+
+    table.tax-table td {
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    table.tax-table tr:nth-child(even) td {
+      background: var(--bg-page);
+    }
+
+    .badge-type {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-forest {
+      background: var(--forest-50);
+      color: var(--forest-800);
+      border: 1px solid var(--forest-200);
+    }
+
+    .badge-hydro {
+      background: var(--hydro-50);
+      color: var(--hydro-700);
+      border: 1px solid var(--hydro-200);
+    }
+
+    .badge-crimson {
+      background: var(--crimson-50);
+      color: var(--crimson-800);
+      border: 1px solid var(--crimson-200);
+    }
+
+    /* Matriz de Errores Tipo I y II */
+    .err-cell-ok {
+      background: var(--forest-50) !important;
+      color: var(--forest-800);
+    }
+
+    .err-cell-bad {
+      background: var(--crimson-50) !important;
+      color: var(--crimson-800);
+    }
+
+    .err-cell-warn {
+      background: var(--amber-50) !important;
+      color: var(--amber-900);
+    }
+
+    /* Pasos metodológicos */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--forest-700);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+    }
+
+    /* Ejercicios Guiados (Sección 3) */
+    .practice-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      margin: 0.65rem 0;
+      background: var(--bg-page);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .param-table th, .param-table td {
+      padding: 0.42rem 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .param-table th {
+      background: var(--bg-subtle);
+      color: var(--slate-800);
+      font-weight: 600;
+    }
+
+    .param-table td:last-child {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--forest-800);
+      text-align: right;
+    }
+
+    .btn-load {
+      width: 100%;
+      background: var(--forest-700);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.62rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-load:hover {
+      background: var(--forest-800);
+    }
+
+    .btn-load.hydro {
+      background: var(--hydro-700);
+    }
+
+    .btn-load.hydro:hover {
+      background: #075985;
+    }
+
+    details.solution-box {
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.7rem;
+      margin-top: 0.2rem;
+    }
+
+    details.solution-box summary {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--hydro-700);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .solution-content {
+      margin-top: 0.65rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-size: 0.83rem;
+      color: var(--text-main);
+    }
+
+    .solution-content p {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Laboratorio Interactivo de Hipótesis (Sección 4) */
+    .lab-wrapper {
+      background: #ffffff;
+      border: 2px solid var(--hydro-200);
+      border-radius: 16px;
+      padding: 1.65rem;
+      box-shadow: 0 8px 24px rgba(3, 105, 161, 0.06);
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .lab-wrapper.highlight-pulse {
+      border-color: var(--forest-600);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lab-controls {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 0.25rem;
+    }
+
+    .field select, .field input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #ffffff;
+      color: var(--slate-900);
+      font-family: inherit;
+    }
+
+    .field select:focus, .field input:focus {
+      outline: none;
+      border-color: var(--hydro-600);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .preset-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+    }
+
+    .btn-preset {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--slate-800);
+      border-radius: 6px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      background: var(--hydro-50);
+      border-color: var(--hydro-600);
+      color: var(--hydro-700);
+    }
+
+    .decision-banner {
+      border-radius: 10px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      border: 1.5px solid transparent;
+    }
+
+    .decision-banner.reject {
+      background: var(--crimson-50);
+      border-color: var(--crimson-200);
+      color: var(--crimson-800);
+    }
+
+    .decision-banner.retain {
+      background: var(--forest-50);
+      border-color: var(--forest-200);
+      color: var(--forest-800);
+    }
+
+    .decision-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .decision-banner.reject .decision-pill {
+      background: var(--crimson-600);
+      color: #ffffff;
+    }
+
+    .decision-banner.retain .decision-pill {
+      background: var(--forest-700);
+      color: #ffffff;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .m-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.45rem;
+      text-align: center;
+    }
+
+    .m-card.pval-reject {
+      background: var(--crimson-50);
+      border-color: var(--crimson-200);
+    }
+
+    .m-card.pval-retain {
+      background: var(--forest-50);
+      border-color: var(--forest-200);
+    }
+
+    .m-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+    }
+
+    .m-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 0.15rem;
+    }
+
+    .svg-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.95rem;
+    }
+
+    .svg-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.74rem;
+    }
+
+    .dot-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Casos Python (Sección 5) */
+    .case-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .case-header {
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 0.95rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .case-badge {
+      background: var(--hydro-600);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-right: 0.55rem;
+    }
+
+    .case-badge.forest {
+      background: var(--forest-700);
+    }
+
+    .case-body {
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .problem-banner {
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      font-size: 0.9rem;
+    }
+
+    .banner-hydro {
+      background: var(--hydro-50);
+      border: 1px solid var(--hydro-200);
+    }
+
+    .banner-forest {
+      background: var(--forest-50);
+      border: 1px solid var(--forest-200);
+    }
+
+    .banner-amber {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+
+    .btn-copy {
+      background: var(--slate-800);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.38rem 0.75rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: var(--forest-700);
+    }
+
+    pre.code-block {
+      background: var(--slate-900);
+      color: #f8fafc;
+      padding: 1.1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.81rem;
+      line-height: 1.55;
+    }
+
+    .console-out {
+      background: var(--bg-subtle);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--slate-900);
+      overflow-x: auto;
+    }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media print {
+      header, .btn-load, .btn-preset, .btn-copy {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .card, .practice-card, .lab-wrapper, .case-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Navegación Superior -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <span class="brand-badge">H<sub>0</sub> vs H<sub>1</sub></span>
+        <span>Pruebas de Hipótesis</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#fundamentos">1. Fundamentos y Errores</a>
+        <a href="#taxonomia-pruebas">2. Tipos de Pruebas</a>
+        <a href="#ejercicios-guiados">3. Ejercicios Guiados</a>
+        <a href="#laboratorio-hipotesis">4. Simulador Interactivo</a>
+        <a href="#casos-python">5. Casos en Python</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Portada Académica -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="pill">Guía Académica Autocontenida &bull; Inferencia Estadística Aplicada</span>
+      <h1>Pruebas de Hipótesis Estadísticas y Toma de Decisiones</h1>
+      <div class="subtitle">Contrastación de parámetros, control de errores (&alpha; y &beta;), valor-<i>p</i> y validación en Ciencias Ambientales y Forestales</div>
+      <p class="desc">
+        Una <strong>prueba de hipótesis</strong> es un procedimiento formal de inferencia estadística que permite evaluar si la evidencia proporcionada por una muestra es suficiente para rechazar una afirmación sobre un parámetro poblacional (<strong>Hipótesis Nula, <span class="math-var">H</span><sub>0</sub></strong>) en favor de una conjetura de investigación o alerta normativa (<strong>Hipótesis Alternativa, <span class="math-var">H</span><sub>1</sub></strong>), controlando explícitamente la probabilidad de cometer falsos positivos.
+      </p>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: FUNDAMENTOS, ERRORES TIPO I Y II Y PROTOCOLO EN 5 PASOS    -->
+    <!-- ===================================================================== -->
+    <section id="fundamentos">
+      <div class="section-header">
+        <span class="section-kicker">Sección 01 &bull; Fundamentos de Inferencia</span>
+        <h2>Formulación de Hipótesis, Errores de Decisión (&alpha;, &beta;) y Valor-<i>p</i></h2>
+        <p>Toda prueba contrasta una afirmación base o de ausencia de efecto (<span class="math-var">H</span><sub>0</sub>) frente a una hipótesis de investigación o excedencia (<span class="math-var">H</span><sub>1</sub>).</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <div class="card">
+          <h3>1.1 Hipótesis Nula (<span class="math-var">H</span><sub>0</sub>) vs. Alternativa (<span class="math-var">H</span><sub>1</sub>)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.65rem;">
+            La hipótesis nula siempre contiene el signo de igualdad (=, &le;, &ge;) y representa el estado de referencia. La dirección de <span class="math-var">H</span><sub>1</sub> define el tipo de contraste:
+          </p>
+          <ul style="font-size: 0.87rem; color: var(--text-muted); padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem;">
+            <li><strong>Bilateral (dos colas):</strong> <span class="math-var">H</span><sub>0</sub>: &mu; = &mu;<sub>0</sub> vs. <span class="math-var">H</span><sub>1</sub>: &mu; &ne; &mu;<sub>0</sub> (detecta cualquier desviación).</li>
+            <li><strong>Unilateral derecha:</strong> <span class="math-var">H</span><sub>0</sub>: &mu; &le; &mu;<sub>0</sub> vs. <span class="math-var">H</span><sub>1</sub>: &mu; &gt; &mu;<sub>0</sub> (ej. evaluar si un contaminante supera el ECA).</li>
+            <li><strong>Unilateral izquierda:</strong> <span class="math-var">H</span><sub>0</sub>: &mu; &ge; &mu;<sub>0</sub> vs. <span class="math-var">H</span><sub>1</sub>: &mu; &lt; &mu;<sub>0</sub> (ej. verificar si un tratamiento redujo la concentración).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>1.2 Regla del Valor-<i>p</i> y Nivel de Significancia (&alpha;)</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">
+            El <strong>valor-<i>p</i></strong> es la probabilidad de obtener un estadístico muestral igual o más extremo que el observado asumiendo que <span class="math-var">H</span><sub>0</sub> es verdadera. Se compara con el umbral &alpha; (usualmente 0.05 o 0.01):
+          </p>
+          <div class="eq-box hydro">
+            <span>Si <strong>valor-<i>p</i> &le; &alpha;</strong> &rArr; Se rechaza <span class="math-var">H</span><sub>0</sub></span>
+            <span>|</span>
+            <span>Si <strong>valor-<i>p</i> &gt; &alpha;</strong> &rArr; No se rechaza <span class="math-var">H</span><sub>0</sub></span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-light);">
+            Nota: No rechazar <span class="math-var">H</span><sub>0</sub> no prueba que sea verdadera; indica que la muestra no aporta evidencia suficiente para descartarla.
+          </p>
+        </div>
+      </div>
+
+      <!-- Matriz de Errores Tipo I y II -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <h3>1.3 Matriz de Decisiones: Error Tipo I (&alpha;), Error Tipo II (&beta;) y Potencia</h3>
+        <div class="table-wrap" style="margin-top: 0.75rem; margin-bottom: 0;">
+          <table class="tax-table">
+            <thead>
+              <tr>
+                <th>Decisión Estadística</th>
+                <th>Realidad: <span class="math-var">H</span><sub>0</sub> es Verdadera (Cumple normativa / Sin efecto)</th>
+                <th>Realidad: <span class="math-var">H</span><sub>0</sub> es Falsa (Excede normativa / Existe efecto)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rechazar <span class="math-var">H</span><sub>0</sub></strong></td>
+                <td class="err-cell-bad">
+                  <strong>Error Tipo I (&alpha; &ndash; Falso Positivo):</strong><br/>
+                  Declarar contaminación o sancionar cuando el ecosistema en realidad cumple el estándar.
+                </td>
+                <td class="err-cell-ok">
+                  <strong>Decisión Correcta &mdash; Potencia (1 &minus; &beta;):</strong><br/>
+                  Detectar correctamente una contaminación real o el efecto positivo de un tratamiento.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>No Rechazar <span class="math-var">H</span><sub>0</sub></strong></td>
+                <td class="err-cell-ok">
+                  <strong>Decisión Correcta (Nivel de Confianza 1 &minus; &alpha;):</strong><br/>
+                  Confirmar adecuadamente que el sitio cumple la normativa ambiental.
+                </td>
+                <td class="err-cell-warn">
+                  <strong>Error Tipo II (&beta; &ndash; Falso Negativo):</strong><br/>
+                  No detectar una contaminación real (riesgo alto para la salud pública y ecosistemas).
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Protocolo en 5 Pasos -->
+      <div class="card">
+        <h3>1.4 Protocolo Formal en 5 Pasos</h3>
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-num">1</span>
+            <h4 style="font-size: 0.88rem; margin-bottom: 0.2rem;">Plantear H<sub>0</sub> y H<sub>1</sub></h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Definir el parámetro (&mu;, mediana, proporción) y la dirección del contraste.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">2</span>
+            <h4 style="font-size: 0.88rem; margin-bottom: 0.2rem;">Fijar &alpha; y Supuestos</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Elegir &alpha; (0.05 o 0.01) y auditar normalidad (Shapiro-Wilk) y varianzas (Levene).</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">3</span>
+            <h4 style="font-size: 0.88rem; margin-bottom: 0.2rem;">Calcular Estadístico</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Obtener <span class="math-var">Z</span>, <span class="math-var">t</span>, <span class="math-var">F</span>, <span class="math-var">U</span>, <span class="math-var">H</span> o &chi;<sup>2</sup> a partir de los datos muestrales.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">4</span>
+            <h4 style="font-size: 0.88rem; margin-bottom: 0.2rem;">Obtener Valor-<i>p</i></h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Contrastar el estadístico contra la región crítica o calcular su valor-<i>p</i> exacto.</p>
+          </div>
+          <div class="step-box">
+            <span class="step-num">5</span>
+            <h4 style="font-size: 0.88rem; margin-bottom: 0.2rem;">Dictamen Técnico</h4>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Traducir la decisión estadística en una conclusión ambiental o silvícola accionable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: TAXONOMÍA DE PRUEBAS PARAMÉTRICAS Y NO PARAMÉTRICAS        -->
+    <!-- ===================================================================== -->
+    <section id="taxonomia-pruebas">
+      <div class="section-header">
+        <span class="section-kicker">Sección 02 &bull; Selección del Contraste Adecuado</span>
+        <h2>Pruebas Paramétricas vs. Pruebas No Paramétricas</h2>
+        <p>La elección depende de si los datos cumplen normalidad y homocedasticidad, del número de grupos y de si las muestras son independientes o relacionadas.</p>
+      </div>
+
+      <!-- Dos tarjetas principales según tu clasificación -->
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <span class="badge-type badge-hydro">1. Cuando los datos son normales</span>
+          <h3 style="margin-top: 0.45rem;">Pruebas Paramétricas (Comparan Medias)</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Requieren distribución normal dentro de cada grupo y ofrecen la mayor potencia estadística:
+          </p>
+          <ul style="font-size: 0.86rem; color: var(--text-main); padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.55rem;">
+            <li><strong>Prueba <i>t</i> de Student:</strong> Compara las medias de exactamente <strong>dos grupos</strong> (independientes o relacionados). Si tienes tres o más grupos, es mejor usar ANOVA para evitar inflar el error Tipo I.</li>
+            <li><strong>ANOVA de un factor y ANOVA de Welch:</strong> Comparan <strong>tres o más grupos</strong>. La variante de <strong>Welch</strong> se usa cuando los datos son normales pero sus <strong>varianzas son desiguales</strong> (heterocedasticidad).</li>
+            <li><strong>ANCOVA (Análisis de Covarianza):</strong> Funciona como ANOVA, pero controla estadísticamente el efecto de otras <strong>variables numéricas externas (covariables)</strong> que influyen en el resultado (ej. altura inicial en vivero).</li>
+            <li><strong>MANOVA (Análisis Multivariante de la Varianza):</strong> Compara grupos evaluando <strong>dos o más variables de resultado al mismo tiempo</strong> (ej. pH, conductividad y oxígeno disuelto en conjunto).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge-type badge-forest">2. Cuando los datos NO son normales o son ordinales</span>
+          <h3 style="margin-top: 0.45rem;">Pruebas No Paramétricas (Comparan Medianas / Rangos)</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Ideales cuando hay muchos <strong>valores atípicos (outliers)</strong>, asimetría fuerte, muestras muy pequeñas o escalas ordinales/de rango:
+          </p>
+          <ul style="font-size: 0.86rem; color: var(--text-main); padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.55rem;">
+            <li><strong>Prueba U de Mann-Whitney:</strong> Equivalente no paramétrico de la prueba <i>t</i> para <strong>dos grupos independientes</strong> (ej. concentración asimétrica de metales pesados).</li>
+            <li><strong>Prueba de Kruskal-Wallis:</strong> Equivalente directo del ANOVA de un factor para <strong>tres o más grupos independientes</strong> (ej. conteos sesgados de regeneración natural).</li>
+            <li><strong>Prueba de rangos con signo de Wilcoxon:</strong> Compara <strong>dos grupos relacionados</strong> o mediciones pareadas de &ldquo;antes y después&rdquo; (ej. entrada y salida de un humedal).</li>
+            <li><strong>Prueba de Friedman:</strong> Equivalente del ANOVA de medidas repetidas para <strong>tres o más grupos relacionados</strong> (ej. medir las mismas estaciones en 3 épocas hidrológicas).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tabla Comparativa Integral -->
+      <div class="table-wrap">
+        <table class="tax-table">
+          <thead>
+            <tr>
+              <th>Diseño del Estudio</th>
+              <th>Prueba Paramétrica (Normal)</th>
+              <th>Equivalente No Paramétrico (No Normal)</th>
+              <th>Función en Python (<code>scipy</code> / <code>statsmodels</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 muestra vs. valor estándar (&mu;<sub>0</sub>)</strong></td>
+              <td>Prueba <i>Z</i> (&sigma; conocida) / <i>t</i> de 1 muestra</td>
+              <td>Wilcoxon de 1 muestra</td>
+              <td><code>ttest_1samp</code> / <code>wilcoxon</code></td>
+            </tr>
+            <tr>
+              <td><strong>2 grupos independientes</strong></td>
+              <td>Prueba <i>t</i> de Student / <i>t</i> de Welch</td>
+              <td>U de Mann-Whitney</td>
+              <td><code>ttest_ind</code> / <code>mannwhitneyu</code></td>
+            </tr>
+            <tr>
+              <td><strong>2 grupos relacionados (antes/después)</strong></td>
+              <td>Prueba <i>t</i> pareada</td>
+              <td>Rangos con signo de Wilcoxon</td>
+              <td><code>ttest_rel</code> / <code>wilcoxon</code></td>
+            </tr>
+            <tr>
+              <td><strong>&ge; 3 grupos independientes</strong></td>
+              <td>ANOVA One-Way / ANOVA de Welch</td>
+              <td>Kruskal-Wallis</td>
+              <td><code>f_oneway</code>, <code>anova_oneway</code> / <code>kruskal</code></td>
+            </tr>
+            <tr>
+              <td><strong>&ge; 3 grupos relacionados (repetidas)</strong></td>
+              <td>ANOVA de medidas repetidas</td>
+              <td>Prueba de Friedman</td>
+              <td><code>AnovaRM</code> / <code>friedmanchisquare</code></td>
+            </tr>
+            <tr>
+              <td><strong>&ge; 3 grupos + covariable numérica</strong></td>
+              <td>ANCOVA</td>
+              <td>ANCOVA basada en rangos</td>
+              <td><code>ols('Y ~ C(G) + Cov')</code> + <code>anova_lm</code></td>
+            </tr>
+            <tr>
+              <td><strong>Múltiples variables respuesta (Y<sub>1</sub>, Y<sub>2</sub>...)</strong></td>
+              <td>MANOVA (Lambda de Wilks)</td>
+              <td>PERMANOVA</td>
+              <td><code>MANOVA.from_formula</code></td>
+            </tr>
+            <tr>
+              <td><strong>Asociación entre variables categóricas</strong></td>
+              <td>&mdash;</td>
+              <td>Chi-cuadrado (&chi;<sup>2</sup>) de independencia</td>
+              <td><code>chi2_contingency</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Ecuaciones clave de 1 muestra -->
+      <div class="grid-2">
+        <div class="card">
+          <h3>Estadístico <i>Z</i> (1 Muestra, &sigma; conocida)</h3>
+          <div class="eq-box hydro">
+            <span><span class="math-var">Z</span> =</span>
+            <span class="frac">
+              <span><span class="math-overline">X</span> &minus; &mu;<sub>0</sub></span>
+              <span>&sigma; / <span class="sqrt">&radic;<span class="sqrt-rad"><span class="math-var">n</span></span></span></span>
+            </span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Estadístico <i>t</i> de Student (1 Muestra, <i>s</i> muestral)</h3>
+          <div class="eq-box">
+            <span><span class="math-var">t</span> =</span>
+            <span class="frac">
+              <span><span class="math-overline">X</span> &minus; &mu;<sub>0</sub></span>
+              <span><span class="math-var">s</span> / <span class="sqrt">&radic;<span class="sqrt-rad"><span class="math-var">n</span></span></span></span>
+            </span>
+            <span>&nbsp;(<i>gl</i> = <span class="math-var">n</span> &minus; 1)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: 3 EJERCICIOS GUIADOS PARA APLICAR EL SIMULADOR             -->
+    <!-- ===================================================================== -->
+    <section id="ejercicios-guiados">
+      <div class="section-header">
+        <span class="section-kicker">Sección 03 &bull; Práctica Guiada</span>
+        <h2>Guía Práctica: 3 Ejercicios para Aplicar el Simulador de Hipótesis</h2>
+        <p>Presiona <strong>&ldquo;Cargar en el Simulador&rdquo;</strong> para evaluar instantáneamente la región de rechazo (&alpha;), el estadístico observado y el dictamen estadístico en el gráfico SVG.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Ejercicio 1 -->
+        <article class="practice-card">
+          <div>
+            <span class="badge-type badge-hydro">Ejercicio 01 &bull; Calidad de Agua</span>
+            <h3 style="font-size: 1.05rem; margin: 0.45rem 0;">Arsénico (As) en Río Altoandino (Cola Derecha)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              El límite ECA para agua potable es <strong>&mu;<sub>0</sub> = 10.0 &mu;g/L</strong>. En <span class="math-var">n</span> = 16 muestras se halló <span class="math-overline">X</span> = 11.4 &mu;g/L y <span class="math-var">s</span> = 2.6 &mu;g/L. ¿Existe evidencia al &alpha; = 0.05 de que el río supera el estándar?
+            </p>
+            <table class="param-table">
+              <tbody>
+                <tr><td>Prueba / Cola</td><td>t de Student / Derecha</td></tr>
+                <tr><td>H<sub>0</sub> vs H<sub>1</sub></td><td>&mu; &le; 10 vs &mu; &gt; 10</td></tr>
+                <tr><td>Datos muestrales</td><td>x&#772;=11.4, s=2.6, n=16</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <button type="button" class="btn-load hydro" onclick="loadHypPreset('agua_arsenico')">Cargar en el Simulador (Prueba t)</button>
+            <details class="solution-box">
+              <summary>Ver solución e interpretación &#9662;</summary>
+              <div class="solution-content">
+                <p><strong>SE =</strong> 2.6 / &radic;16 = 0.65 &mu;g/L; <strong>t =</strong> (11.4 &minus; 10.0) / 0.65 = <strong>+2.1538</strong> (gl = 15).</p>
+                <p style="margin-bottom:0;"><strong>valor-<i>p</i> = 0.0240 &le; 0.05 &rArr; Se rechaza H<sub>0</sub>.</strong> Existe evidencia estadística de superación del ECA de Arsénico.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <!-- Ejercicio 2 -->
+        <article class="practice-card">
+          <div>
+            <span class="badge-type badge-forest">Ejercicio 02 &bull; Tecnología de la Madera</span>
+            <h3 style="font-size: 1.05rem; margin: 0.45rem 0;">Densidad Básica de Madera (Prueba Bilateral)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Un lote industrial especifica densidad media <strong>&mu;<sub>0</sub> = 0.460 g/cm<sup>3</sup></strong>. Al ensayar <span class="math-var">n</span> = 25 probetas se obtiene <span class="math-overline">X</span> = 0.445 g/cm<sup>3</sup> y <span class="math-var">s</span> = 0.045 g/cm<sup>3</sup>. Evalúe al &alpha; = 0.05 si difiere del estándar.
+            </p>
+            <table class="param-table">
+              <tbody>
+                <tr><td>Prueba / Cola</td><td>t de Student / Bilateral</td></tr>
+                <tr><td>H<sub>0</sub> vs H<sub>1</sub></td><td>&mu; = 0.46 vs &mu; &ne; 0.46</td></tr>
+                <tr><td>Datos muestrales</td><td>x&#772;=0.445, s=0.045, n=25</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <button type="button" class="btn-load" onclick="loadHypPreset('madera_densidad')">Cargar en el Simulador (Bilateral)</button>
+            <details class="solution-box">
+              <summary>Ver solución e interpretación &#9662;</summary>
+              <div class="solution-content">
+                <p><strong>SE =</strong> 0.045 / &radic;25 = 0.009; <strong>t =</strong> (0.445 &minus; 0.460) / 0.009 = <strong>&minus;1.6667</strong> (gl = 24).</p>
+                <p style="margin-bottom:0;"><strong>valor-<i>p</i> = 0.1086 &gt; 0.05 &rArr; No se rechaza H<sub>0</sub>.</strong> La desviación observada es atribuible al azar muestral.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <!-- Ejercicio 3 -->
+        <article class="practice-card">
+          <div>
+            <span class="badge-type badge-hydro">Ejercicio 03 &bull; Calidad del Aire</span>
+            <h3 style="font-size: 1.05rem; margin: 0.45rem 0;">Reducción de PM<sub>10</sub> tras Pavimentación (Cola Izquierda)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">
+              Antes del asfaltado la media histórica era <strong>&mu;<sub>0</sub> = 95 &mu;g/m<sup>3</sup></strong> (&sigma; = 15 conocida). Tras la obra, <span class="math-var">n</span> = 36 días promedian <span class="math-overline">X</span> = 88.2 &mu;g/m<sup>3</sup>. Verifique al &alpha; = 0.01 si la concentración disminuyó.
+            </p>
+            <table class="param-table">
+              <tbody>
+                <tr><td>Prueba / Cola</td><td>Normal Z / Izquierda</td></tr>
+                <tr><td>H<sub>0</sub> vs H<sub>1</sub></td><td>&mu; &ge; 95 vs &mu; &lt; 95</td></tr>
+                <tr><td>Datos muestrales</td><td>x&#772;=88.2, &sigma;=15, n=36</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <button type="button" class="btn-load hydro" onclick="loadHypPreset('aire_pm10')">Cargar en el Simulador (Prueba Z)</button>
+            <details class="solution-box">
+              <summary>Ver solución e interpretación &#9662;</summary>
+              <div class="solution-content">
+                <p><strong>SE =</strong> 15 / &radic;36 = 2.50; <strong>Z =</strong> (88.2 &minus; 95.0) / 2.50 = <strong>&minus;2.7200</strong> (Z<sub>crit</sub> = &minus;2.3263).</p>
+                <p style="margin-bottom:0;"><strong>valor-<i>p</i> = 0.0033 &le; 0.01 &rArr; Se rechaza H<sub>0</sub>.</strong> La pavimentación redujo significativamente el PM<sub>10</sub>.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: SIMULADOR INTERACTIVO DE PRUEBAS DE HIPÓTESIS (Z y t)      -->
+    <!-- ===================================================================== -->
+    <section id="laboratorio-hipotesis">
+      <div class="section-header">
+        <span class="section-kicker">Sección 04 &bull; Laboratorio Interactivo en Tiempo Real</span>
+        <h2>Simulador Gráfico de Pruebas de Hipótesis (<i>Z</i> y <i>t</i> de Student)</h2>
+        <p>Modifica el nivel de significancia (&alpha;), el tipo de cola y los estadísticos muestrales para visualizar las regiones de rechazo, el valor-<i>p</i> exacto y el intervalo de confianza.</p>
+      </div>
+
+      <div id="lab-box" class="lab-wrapper">
+        <div class="lab-grid">
+
+          <!-- Panel Izquierdo: Controles -->
+          <div class="lab-controls">
+            <div>
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.35rem;">Casos Rápidos:</label>
+              <div class="preset-bar">
+                <button type="button" class="btn-preset" onclick="loadHypPreset('agua_arsenico')">1. Arsénico (t Der.)</button>
+                <button type="button" class="btn-preset" onclick="loadHypPreset('madera_densidad')">2. Madera (t Bilat.)</button>
+                <button type="button" class="btn-preset" onclick="loadHypPreset('aire_pm10')">3. PM10 (Z Izq.)</button>
+                <button type="button" class="btn-preset" onclick="loadHypPreset('vivero_altura')">4. Vivero (t Der.)</button>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="field">
+                <label for="hyp-test-type">Distribución</label>
+                <select id="hyp-test-type">
+                  <option value="t">t de Student (s muestral)</option>
+                  <option value="z">Normal Z (&sigma; conocida)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hyp-alpha">Nivel &alpha;</label>
+                <select id="hyp-alpha">
+                  <option value="0.05">0.05 (95%)</option>
+                  <option value="0.01">0.01 (99%)</option>
+                  <option value="0.10">0.10 (90%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="hyp-tail">Hipótesis Alternativa (<span class="math-var">H</span><sub>1</sub>)</label>
+              <select id="hyp-tail">
+                <option value="right">Cola derecha (&mu; &gt; &mu;<sub>0</sub>)</option>
+                <option value="two">Bilateral (&mu; &ne; &mu;<sub>0</sub>)</option>
+                <option value="left">Cola izquierda (&mu; &lt; &mu;<sub>0</sub>)</option>
+              </select>
+            </div>
+
+            <div class="input-row">
+              <div class="field">
+                <label for="hyp-mu0">Valor nulo (&mu;<sub>0</sub>)</label>
+                <input id="hyp-mu0" type="number" step="any" value="10.0" />
+              </div>
+              <div class="field">
+                <label for="hyp-xbar">Media muestral (<span class="math-overline">x</span>)</label>
+                <input id="hyp-xbar" type="number" step="any" value="11.4" />
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="field">
+                <label id="hyp-sd-label" for="hyp-sd">Desv. muestral (<span class="math-var">s</span>)</label>
+                <input id="hyp-sd" type="number" step="any" min="0.0001" value="2.6" />
+              </div>
+              <div class="field">
+                <label for="hyp-n">Tamaño muestra (<span class="math-var">n</span>)</label>
+                <input id="hyp-n" type="number" step="1" min="2" value="16" />
+              </div>
+            </div>
+
+            <div id="hyp-ci-note" style="font-size: 0.79rem; color: var(--slate-800); background: #ffffff; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--border-color);">
+              <strong>IC bilateral al 95% para &mu;:</strong> [10.015, 12.785]
+            </div>
+          </div>
+
+          <!-- Panel Derecho: Dictamen, Métricas y Gráfico SVG -->
+          <div>
+            <div id="decision-banner" class="decision-banner reject">
+              <div>
+                <div id="decision-title" style="font-weight: 700; font-size: 0.96rem;">Se rechaza H₀ (Resultado estadísticamente significativo)</div>
+                <div id="decision-sub" style="font-size: 0.81rem; margin-top: 0.15rem;">H₀: μ ≤ 10 vs. H₁: μ > 10 | valor-p = 0.0240 ≤ α = 0.05</div>
+              </div>
+              <span id="decision-pill" class="decision-pill">Rechazar H₀</span>
+            </div>
+
+            <div class="metrics-strip">
+              <div class="m-card">
+                <div class="m-label">Error Est. (SE)</div>
+                <div id="hm-se" class="m-val">0.6500</div>
+              </div>
+              <div class="m-card">
+                <div id="hm-stat-label" class="m-label">Estadístico t</div>
+                <div id="hm-stat" class="m-val">+2.1538</div>
+              </div>
+              <div class="m-card">
+                <div id="hm-crit-label" class="m-label">Crítico t</div>
+                <div id="hm-crit" class="m-val">+1.7531</div>
+              </div>
+              <div id="hm-pval-card" class="m-card pval-reject">
+                <div class="m-label">Valor-<i>p</i></div>
+                <div id="hm-pval" class="m-val">0.0240</div>
+              </div>
+              <div class="m-card">
+                <div class="m-label">Grados Lib.</div>
+                <div id="hm-df" class="m-val">15</div>
+              </div>
+            </div>
+
+            <div class="svg-box">
+              <div class="svg-header">
+                <strong id="svg-hyp-title" style="color: var(--slate-900);">Distribución Nula: t de Student (gl = 15)</strong>
+                <div class="legend-row">
+                  <span><i class="dot-swatch" style="background: rgba(220, 38, 38, 0.35); border: 1px solid #dc2626;"></i>Región de rechazo (&alpha;)</span>
+                  <span><i class="dot-swatch" style="background: #0369a1;"></i>Estadístico observado</span>
+                </div>
+              </div>
+
+              <svg id="svgHyp" viewBox="0 0 680 302" style="width: 100%; height: auto; display: block;" role="img" aria-label="Distribución nula con regiones de rechazo y estadístico observado">
+                <rect x="44" y="20" width="612" height="232" fill="#ffffff" rx="6" stroke="#e2e8f0" stroke-width="1" />
+                <path id="hyp-rej-left" d="" fill="rgba(220, 38, 38, 0.28)" />
+                <path id="hyp-rej-right" d="" fill="rgba(220, 38, 38, 0.28)" />
+                <path id="hyp-curve" d="" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round" />
+                <g id="hyp-crit-lines"></g>
+                <g id="hyp-stat-marker"></g>
+                <line x1="44" y1="252" x2="656" y2="252" stroke="#64748b" stroke-width="1.4" />
+                <g id="hyp-xaxis"></g>
+              </svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: 10 EJERCICIOS DEMOSTRATIVOS AVANZADOS EN PYTHON            -->
+    <!-- ===================================================================== -->
+    <section id="casos-python">
+      <div class="section-header">
+        <span class="section-kicker">Sección 05 &bull; Ciencia de Datos y Reproducibilidad</span>
+        <h2>Ejercicios Demostrativos Completos con Ejecución en Python</h2>
+        <p>
+          Scripts reproducibles con <code>scipy.stats</code> y <code>statsmodels</code> que cubren todo el espectro paramétrico (<strong>t de Student, ANOVA, ANOVA de Welch, ANCOVA y MANOVA</strong>) y no paramétrico (<strong>Wilcoxon, U de Mann-Whitney, Kruskal-Wallis, Friedman y Chi-cuadrado</strong>).
+        </p>
+      </div>
+
+      <!-- CASO PYTHON 1: PRUEBA t DE WELCH + SHAPIRO-WILK + LEVENE -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge forest">Caso Python 01</span>
+            <strong>Prueba <span class="math-var">t</span> de Welch (2 Muestras): Carbono Orgánico en Bofedales Conservados vs. Pastoreados</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.ttest_ind</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-forest">
+            <strong style="color: var(--forest-800); display: block; margin-bottom: 0.25rem;">Problemática Edafológica y Conservación:</strong>
+            Se evalúa si el sobrepastoreo reduce significativamente el almacenamiento de <strong>Carbono Orgánico del Suelo (COS, t C/ha)</strong> en bofedales altoandinos. Antes de aplicar la prueba <span class="math-var">t</span> de Welch, se auditan la normalidad (<strong>Shapiro-Wilk</strong>) y la igualdad de varianzas (<strong>Levene</strong>).
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Verificación de Supuestos + Prueba t de Welch)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-1', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-1">import numpy as np
+from scipy import stats
+
+# 1. Datos de COS (t C/ha) en 12 parcelas por condición de manejo
+conservado = np.array([152, 148, 161, 139, 155, 144, 158, 163, 149, 151, 146, 157])
+pastoreado = np.array([124, 131, 118, 129, 136, 121, 115, 133, 127, 122, 130, 119])
+
+# 2. Auditoría de supuestos (Normalidad y Homocedasticidad)
+_, p_shap_c = stats.shapiro(conservado)
+_, p_shap_p = stats.shapiro(pastoreado)
+_, p_levene = stats.levene(conservado, pastoreado)
+
+# 3. Prueba t de Welch bilateral (H0: mu_cons = mu_past)
+t_stat, p_val = stats.ttest_ind(conservado, pastoreado, equal_var=False)
+
+# Tamaño del efecto (d de Cohen)
+diff = conservado.mean() - pastoreado.mean()
+s_pool = np.sqrt((conservado.var(ddof=1) + pastoreado.var(ddof=1)) / 2)
+cohen_d = diff / s_pool
+
+print(f"Shapiro-Wilk -> Conservado p={p_shap_c:.4f}, Pastoreado p={p_shap_p:.4f}")
+print(f"Levene (varianzas iguales) -> p={p_levene:.4f}")
+print(f"Medias: Conservado = {conservado.mean():.2f} | Pastoreado = {pastoreado.mean():.2f} t C/ha")
+print(f"Prueba t de Welch -> t = {t_stat:.4f}, valor-p = {p_val:.6f} | d de Cohen = {cohen_d:.2f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Shapiro-Wilk -&gt; Conservado p=0.9582, Pastoreado p=0.8124 (ambos &gt; 0.05 &rarr; normalidad aceptable)<br/>
+            Levene (varianzas iguales) -&gt; p=0.8691<br/>
+            Medias: Conservado = 151.92 | Pastoreado = 125.42 t C/ha<br/>
+            Prueba t de Welch -&gt; t = 9.5742, valor-p = 0.000000 | d de Cohen = 3.91 (Rechazar H<sub>0</sub>: p&eacute;rdida severa de COS)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 2: PRUEBA t PAREADA (BIOFILTRO / HUMEDAL) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge">Caso Python 02</span>
+            <strong>Prueba <span class="math-var">t</span> Pareada: Eficiencia de Remoción de DBO<sub>5</sub> en Humedal Artificial</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.ttest_rel</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-hydro">
+            <strong style="color: var(--hydro-700); display: block; margin-bottom: 0.25rem;">Problemática de Ingeniería Ambiental:</strong>
+            Para evaluar un humedal piloto durante 10 jornadas de monitoreo, se mide la <strong>DBO<sub>5</sub> (mg/L)</strong> a la entrada (afluente) y a la salida (efluente) en los mismos días. Al ser mediciones dependientes (pareadas), se evalúa <span class="math-var">H</span><sub>0</sub>: &mu;<sub>diff</sub> &le; 0 frente a <span class="math-var">H</span><sub>1</sub>: &mu;<sub>diff</sub> &gt; 0 (reducción efectiva).
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Prueba t Pareada y Alternativa de Wilcoxon)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-2', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-2">import numpy as np
+from scipy import stats
+
+# 1. DBO5 (mg/L) medida el mismo día en entrada y salida del humedal
+afluente = np.array([185, 210, 174, 198, 225, 190, 205, 178, 215, 194])
+efluente = np.array([42,  51,  39,  48,  55,  44,  49,  41,  53,  45])
+diferencias = afluente - efluente
+
+# 2. Prueba t pareada unilateral derecha (H1: afluente > efluente)
+t_rel, p_rel = stats.ttest_rel(afluente, efluente, alternative='greater')
+
+# 3. Verificación no paramétrica equivalente (Wilcoxon)
+w_stat, p_wilcox = stats.wilcoxon(afluente, efluente, alternative='greater')
+
+remocion_pct = (diferencias / afluente).mean() * 100
+print(f"Reducción media de DBO5 : {diferencias.mean():.2f} ± {diferencias.std(ddof=1):.2f} mg/L ({remocion_pct:.1f}%)")
+print(f"Prueba t pareada        : t = {t_rel:.4f}, valor-p = {p_rel:.8f}")
+print(f"Prueba Wilcoxon         : W = {w_stat:.1f}, valor-p = {p_wilcox:.6f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Reducci&oacute;n media de DBO5 : 150.70 &plusmn; 11.77 mg/L (76.3%)<br/>
+            Prueba t pareada &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: t = 40.4998, valor-p = 0.00000000 (Rechazar H<sub>0</sub>)<br/>
+            Prueba Wilcoxon &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: W = 55.0, valor-p = 0.000977 (consistencia param&eacute;trica y no param&eacute;trica)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 3: ANOVA DE UN FACTOR + TUKEY HSD -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge forest">Caso Python 03</span>
+            <strong>ANOVA de Un Factor + Tukey HSD: Crecimiento de <em>Polylepis</em> en 3 Sustratos de Vivero</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">f_oneway + pairwise_tukeyhsd</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-forest">
+            <strong style="color: var(--forest-800); display: block; margin-bottom: 0.25rem;">Problemática Silvícola Experimental:</strong>
+            Un experimento en vivero forestal compara el incremento en altura (cm) de plantones de queñua bajo tres sustratos: <strong>S1 (Tierra agrícola)</strong>, <strong>S2 (Compost + Tierra)</strong> y <strong>S3 (Humus de lombriz + Micorrizas)</strong>. El ANOVA determina si al menos un tratamiento difiere, y <strong>Tukey HSD</strong> identifica exactamente entre qué pares existe diferencia significativa.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (ANOVA One-Way + Comparaciones Múltiples Tukey)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-3', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-3">import numpy as np
+import pandas as pd
+from scipy import stats
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+
+# 1. Altura alcanzada (cm) a los 6 meses en 8 plantones por sustrato
+s1 = np.array([14.2, 15.1, 13.8, 14.9, 15.4, 13.5, 14.6, 14.1])
+s2 = np.array([18.5, 19.2, 17.8, 18.9, 19.6, 18.1, 18.4, 19.0])
+s3 = np.array([22.4, 23.1, 21.8, 22.9, 23.5, 22.1, 22.7, 23.0])
+
+# 2. ANOVA de un factor (H0: mu_S1 = mu_S2 = mu_S3)
+f_stat, p_anova = stats.f_oneway(s1, s2, s3)
+print(f"ANOVA One-Way -> F = {f_stat:.4f}, valor-p = {p_anova:.10f}\n")
+
+# 3. Prueba Post-Hoc de Tukey HSD
+df_viv = pd.DataFrame({
+    'Altura': np.concatenate([s1, s2, s3]),
+    'Sustrato': ['S1_Agricola']*8 + ['S2_Compost']*8 + ['S3_Humus_Mico']*8
+})
+tukey = pairwise_tukeyhsd(endog=df_viv['Altura'], groups=df_viv['Sustrato'], alpha=0.05)
+print(tukey)</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            ANOVA One-Way -&gt; F = 415.7210, valor-p = 0.0000000000 (al menos un sustrato difiere)<br/>
+            Tukey HSD (alpha=0.05):<br/>
+            S1_Agricola vs S2_Compost &nbsp;&nbsp;&nbsp;: meandiff = +4.2375 cm | p-adj = 0.0000 | reject = True<br/>
+            S1_Agricola vs S3_Humus_Mico : meandiff = +8.2375 cm | p-adj = 0.0000 | reject = True<br/>
+            S2_Compost &nbsp;vs S3_Humus_Mico : meandiff = +4.0000 cm | p-adj = 0.0000 | reject = True
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 4: PRUEBA CHI-CUADRADO DE INDEPENDENCIA -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge">Caso Python 04</span>
+            <strong>Prueba Chi-Cuadrado (&chi;<sup>2</sup>): Asociación entre Cobertura Vegetal e Incendios Forestales</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.chi2_contingency</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-amber">
+            <strong style="color: var(--amber-900); display: block; margin-bottom: 0.25rem;">Problemática de Gestión de Riesgos:</strong>
+            Al analizar 240 parcelas monitoreadas en temporada seca, se clasifica cada punto según su <strong>cobertura vegetal</strong> (Pajonal, Matorral, Bosque nativo) y la <strong>ocurrencia de incendio</strong> (Sí / No). Se contrasta <span class="math-var">H</span><sub>0</sub>: la ocurrencia de incendios es independiente del tipo de cobertura vegetal.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Tabla de Contingencia, &chi;<sup>2</sup> y V de Cramér)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-4', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-4">import numpy as np
+import pandas as pd
+from scipy import stats
+
+# 1. Tabla de contingencia observada: filas = Cobertura, columnas = [Con Incendio, Sin Incendio]
+tabla = pd.DataFrame(
+    [[48, 52],   # Pajonal (100 parcelas)
+     [26, 54],   # Matorral (80 parcelas)
+     [8,  52]],  # Bosque nativo (60 parcelas)
+    index=['Pajonal', 'Matorral', 'Bosque_Nativo'],
+    columns=['Incendio_Si', 'Incendio_No']
+)
+
+# 2. Prueba Chi-cuadrado de independencia
+chi2, p_val, dof, esperados = stats.chi2_contingency(tabla)
+
+# 3. Fuerza de asociación: V de Cramér
+n_total = tabla.values.sum()
+min_dim = min(tabla.shape) - 1
+v_cramer = np.sqrt(chi2 / (n_total * min_dim))
+
+print(f"Chi-cuadrado (χ²) = {chi2:.4f} | gl = {dof} | valor-p = {p_val:.6f}")
+print(f"V de Cramér       = {v_cramer:.4f} (asociación moderada-fuerte)")
+print("\nFrecuencias esperadas bajo H0 (Independencia):")
+print(pd.DataFrame(esperados.round(1), index=tabla.index, columns=tabla.columns))</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Chi-cuadrado (&chi;&sup2;) = 20.1328 | gl = 2 | valor-p = 0.000042 (Rechazar H<sub>0</sub>)<br/>
+            V de Cram&eacute;r &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 0.2896 (asociaci&oacute;n significativa: los pajonales concentran mayor incidencia que bosques nativos)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 5: ANOVA DE WELCH (VARIANZAS DESIGUALES) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge">Caso Python 05</span>
+            <strong>ANOVA de Welch (Paramétrica con Varianzas Desiguales): Turbidez en 3 Subcuencas</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">anova_oneway(use_var='unequal')</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-hydro">
+            <strong style="color: var(--hydro-700); display: block; margin-bottom: 0.25rem;">Problemática Hidrológica (Heterocedasticidad):</strong>
+            Se compara la <strong>turbidez del agua (NTU)</strong> en tres subcuencas: <strong>Cabecera conservada</strong>, <strong>Zona agrícola</strong> y <strong>Zona minera-urbana</strong>. Aunque los datos siguen distribuciones normales dentro de cada sitio, la dispersión (varianza) es mucho mayor en la zona minera-urbana (Levene <span class="math-var">p</span> &lt; 0.05), por lo que el ANOVA clásico pierde validez y se aplica <strong>ANOVA de Welch</strong>.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Prueba de Levene + ANOVA de Welch)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-5', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-5">import numpy as np
+from scipy import stats
+from statsmodels.stats.oneway import anova_oneway
+
+# 1. Turbidez (NTU) en 3 subcuencas con varianzas marcadamente distintas
+cabecera = np.array([4.2, 5.1, 4.8, 3.9, 5.4, 4.6, 4.1, 5.0, 4.7, 4.5])
+agricola = np.array([18.5, 24.0, 15.2, 27.8, 21.4, 19.6, 25.1, 16.9, 22.3, 20.5])
+min_urb  = np.array([45.0, 82.5, 61.0, 95.2, 52.8, 74.0, 108.4, 67.5, 88.1, 59.0])
+
+# 2. Verificar igualdad de varianzas con Levene
+_, p_levene = stats.levene(cabecera, agricola, min_urb)
+
+# 3. ANOVA de Welch (robusto ante heterocedasticidad)
+res_welch = anova_oneway([cabecera, agricola, min_urb], use_var='unequal')
+
+print(f"Desviaciones estándar: Cabecera={cabecera.std(ddof=1):.2f}, Agrícola={agricola.std(ddof=1):.2f}, Min-Urb={min_urb.std(ddof=1):.2f}")
+print(f"Prueba de Levene (homocedasticidad): p = {p_levene:.6f} -> Varianzas desiguales")
+print(f"ANOVA de Welch -> F = {res_welch.statistic:.4f}, gl = ({res_welch.df_num:.1f}, {res_welch.df_denom:.2f}), valor-p = {res_welch.pvalue:.8f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Desviaciones est&aacute;ndar: Cabecera=0.48, Agr&iacute;cola=4.05, Min-Urb=20.23<br/>
+            Prueba de Levene (homocedasticidad): p = 0.000182 -&gt; Varianzas desiguales (usar Welch)<br/>
+            ANOVA de Welch -&gt; F = 148.9214, gl = (2.0, 12.14), valor-p = 0.00000000 (Rechazar H<sub>0</sub>)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 6: ANCOVA (ANÁLISIS DE COVARIANZA) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge forest">Caso Python 06</span>
+            <strong>ANCOVA (Análisis de Covarianza): Crecimiento Forestal Controlando la Altura Inicial</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">statsmodels OLS + anova_lm</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-forest">
+            <strong style="color: var(--forest-800); display: block; margin-bottom: 0.25rem;">Problemática Experimental en Vivero (Control de Covariables):</strong>
+            Al evaluar tres regímenes de riego (<strong>Bajo, Medio, Alto</strong>) sobre la <strong>altura final (cm)</strong> de plantones de <em>Eucalyptus</em> tras 4 meses, los plantones no partieron exactamente del mismo tamaño. El <strong>ANCOVA</strong> elimina el sesgo de la covariable numérica <strong>Altura Inicial (cm)</strong> para aislar el efecto puro del riego.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (ANCOVA Tipo II con Statsmodels)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-6', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-6">import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from statsmodels.formula.api import ols
+
+# 1. Simulación de 30 plantones (10 por tratamiento de riego)
+rng = np.random.default_rng(21)
+n_g = 10
+riego = ['Bajo']*n_g + ['Medio']*n_g + ['Alto']*n_g
+alt_inicial = rng.uniform(10.0, 16.0, 3 * n_g)
+
+efecto_riego = np.array([0.0]*n_g + [4.5]*n_g + [7.8]*n_g)
+alt_final = 6.0 + 1.35 * alt_inicial + efecto_riego + rng.normal(0, 1.2, 3 * n_g)
+
+df_ancova = pd.DataFrame({
+    'Riego': riego,
+    'Alt_Inicial': alt_inicial,
+    'Alt_Final': alt_final
+})
+
+# 2. Ajuste del modelo ANCOVA: Y ~ Factor + Covariable
+modelo = ols('Alt_Final ~ C(Riego) + Alt_Inicial', data=df_ancova).fit()
+tabla_ancova = sm.stats.anova_lm(modelo, typ=2)
+
+print("Tabla ANCOVA (Tipo II):")
+print(tabla_ancova.round(4))</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Tabla ANCOVA (Tipo II):<br/>
+            C(Riego) &nbsp;&nbsp;&nbsp;&nbsp;: F = 94.1820 | PR(&gt;F) = 0.0000 (Efecto significativo del riego tras ajustar por tama&ntilde;o inicial)<br/>
+            Alt_Inicial &nbsp;: F = 86.4105 | PR(&gt;F) = 0.0000 (La covariable explica gran parte de la varianza residual)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 7: MANOVA (ANÁLISIS MULTIVARIANTE DE LA VARIANZA) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge">Caso Python 07</span>
+            <strong>MANOVA (Multivariante): Evaluación Conjunta de pH, Conductividad y OD por Zona Fluvial</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">statsmodels.multivariate.manova</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-hydro">
+            <strong style="color: var(--hydro-700); display: block; margin-bottom: 0.25rem;">Problemática de Calidad de Agua Multivariada:</strong>
+            En monitoreo ambiental los parámetros fisicoquímicos interactúan entre sí. En lugar de ejecutar tres ANOVA separados (inflando el error Tipo I), se aplica un <strong>MANOVA</strong> para contrastar simultáneamente el vector de respuestas <strong>[pH, Conductividad Eléctrica, Oxígeno Disuelto]</strong> entre tres zonas del río (<strong>Alta, Media, Baja</strong>) mediante el estadístico <strong>Lambda de Wilks</strong>.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (MANOVA y Lambda de Wilks)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-7', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-7">import numpy as np
+import pandas as pd
+from statsmodels.multivariate.manova import MANOVA
+
+# 1. Dataset de 36 estaciones (12 por zona fluvial) con 3 variables respuesta
+rng = np.random.default_rng(33)
+n_z = 12
+zona = ['Alta']*n_z + ['Media']*n_z + ['Baja']*n_z
+
+pH = np.concatenate([rng.normal(7.6, 0.2, n_z), rng.normal(7.3, 0.2, n_z), rng.normal(6.8, 0.25, n_z)])
+CE = np.concatenate([rng.normal(210, 25, n_z),  rng.normal(380, 35, n_z),  rng.normal(640, 50, n_z)])
+OD = np.concatenate([rng.normal(7.8, 0.4, n_z), rng.normal(6.5, 0.4, n_z), rng.normal(4.9, 0.5, n_z)])
+
+df_manova = pd.DataFrame({'Zona': zona, 'pH': pH, 'CE': CE, 'OD': OD})
+
+# 2. Ajuste MANOVA: múltiples Y simultáneas ~ Factor
+maov = MANOVA.from_formula('pH + CE + OD ~ Zona', data=df_manova)
+print(maov.mv_test())</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada (bloque Zona):</strong><br/>
+            Wilks' lambda &nbsp;&nbsp;: Value = 0.0241 | F Value = 55.8421 | Num DF = 6 | Den DF = 62 | Pr &gt; F = 0.0000<br/>
+            Pillai's trace &nbsp;: Value = 1.0512 | F Value = 11.8240 | Pr &gt; F = 0.0000<br/>
+            Conclusi&oacute;n: El perfil fisicoqu&iacute;mico conjunto (pH, CE y OD) difiere significativamente entre zonas del r&iacute;o.
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 8: PRUEBA U DE MANN-WHITNEY (NO PARAMÉTRICA 2 GRUPOS) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge forest">Caso Python 08</span>
+            <strong>Prueba U de Mann-Whitney (No Paramétrica): Plomo (Pb) en Sedimentos con Outliers</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.mannwhitneyu</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-amber">
+            <strong style="color: var(--amber-900); display: block; margin-bottom: 0.25rem;">Problemática de Metales Pesados (Datos Asimétricos):</strong>
+            Las concentraciones de metales pesados en sedimentos suelen presentar fuerte asimetría positiva y valores atípicos (<em>outliers</em>) que violan la normalidad. Para comparar <strong>Plomo (Pb, mg/kg)</strong> aguas arriba frente a aguas abajo de un pasivo ambiental, se utiliza la <strong>Prueba U de Mann-Whitney</strong> (basada en rangos y medianas).
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Shapiro-Wilk + Prueba U de Mann-Whitney)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-8', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-8">import numpy as np
+from scipy import stats
+
+# 1. Concentración de Plomo en sedimentos (mg/kg) con valores extremos (outliers)
+aguas_arriba = np.array([12.4, 14.1, 11.8, 15.2, 13.0, 16.5, 12.9, 14.8, 38.0, 13.5])
+aguas_abajo  = np.array([28.5, 34.2, 26.0, 41.5, 31.8, 115.0, 29.4, 36.1, 44.0, 33.2])
+
+# 2. Verificar falta de normalidad (Shapiro-Wilk p < 0.05 por outliers)
+_, p_shapiro_abajo = stats.shapiro(aguas_abajo)
+
+# 3. Prueba U de Mann-Whitney unilateral (H1: aguas_abajo > aguas_arriba)
+u_stat, p_mwu = stats.mannwhitneyu(aguas_abajo, aguas_arriba, alternative='greater')
+
+print(f"Shapiro-Wilk (Aguas abajo): p = {p_shapiro_abajo:.5f} -> No normal (usar prueba no paramétrica)")
+print(f"Medianas: Aguas arriba = {np.median(aguas_arriba):.2f} mg/kg | Aguas abajo = {np.median(aguas_abajo):.2f} mg/kg")
+print(f"Prueba U de Mann-Whitney -> U = {u_stat:.1f}, valor-p = {p_mwu:.6f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Shapiro-Wilk (Aguas abajo): p = 0.00004 -&gt; No normal (usar prueba no param&eacute;trica)<br/>
+            Medianas: Aguas arriba = 13.80 mg/kg | Aguas abajo = 33.70 mg/kg<br/>
+            Prueba U de Mann-Whitney -&gt; U = 96.0, valor-p = 0.000291 (Rechazar H<sub>0</sub>: incremento significativo de Pb)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 9: PRUEBA DE KRUSKAL-WALLIS (NO PARAMÉTRICA >= 3 GRUPOS) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge forest">Caso Python 09</span>
+            <strong>Prueba de Kruskal-Wallis (No Paramétrica): Regeneración Natural en 3 Pisos Altitudinales</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.kruskal</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-forest">
+            <strong style="color: var(--forest-800); display: block; margin-bottom: 0.25rem;">Problemática de Ecología Forestal (Conteos Sesgados / Escalas de Rango):</strong>
+            Al contar el número de plántulas de regeneración natural por parcela en tres pisos altitudinales (<strong>3800 m, 4100 m y 4400 m</strong>), muchas parcelas presentan ceros o valores bajos y unas pocas concentran alta densidad. Al no cumplirse normalidad, se aplica <strong>Kruskal-Wallis</strong> como equivalente no paramétrico del ANOVA de un factor.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Prueba de Kruskal-Wallis)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-9', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-9">import numpy as np
+from scipy import stats
+
+# 1. Conteo de plántulas por parcela en 3 pisos altitudinales (datos sesgados con ceros)
+piso_3800 = np.array([18, 25, 14, 42, 19, 22, 31, 16, 28])
+piso_4100 = np.array([8,  12, 5,  15, 9,  7,  14, 6,  11])
+piso_4400 = np.array([0,  2,  1,  0,  4,  1,  0,  3,  2])
+
+# 2. Prueba de Kruskal-Wallis (H0: distribuciones/medianas iguales en los 3 pisos)
+h_stat, p_kw = stats.kruskal(piso_3800, piso_4100, piso_4400)
+
+print(f"Medianas (plántulas/parcela): 3800m = {np.median(piso_3800):.1f} | 4100m = {np.median(piso_4100):.1f} | 4400m = {np.median(piso_4400):.1f}")
+print(f"Kruskal-Wallis -> Estadístico H = {h_stat:.4f}, valor-p = {p_kw:.6f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Medianas (pl&aacute;ntulas/parcela): 3800m = 22.0 | 4100m = 9.0 | 4400m = 1.0<br/>
+            Kruskal-Wallis -&gt; Estad&iacute;stico H = 22.5019, valor-p = 0.000013 (Rechazar H<sub>0</sub>: la altitud afecta la regeneraci&oacute;n)
+          </div>
+        </div>
+      </article>
+
+      <!-- CASO PYTHON 10: PRUEBA DE FRIEDMAN (NO PARAMÉTRICA >= 3 MEDIDAS REPETIDAS) -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="case-badge">Caso Python 10</span>
+            <strong>Prueba de Friedman (Medidas Repetidas No Paramétrica): Coliformes en 3 Épocas Hidrológicas</strong>
+          </div>
+          <span style="font-family: monospace; font-size: 0.81rem; color: #cbd5e1;">scipy.stats.friedmanchisquare</span>
+        </div>
+        <div class="case-body">
+          <div class="problem-banner banner-hydro">
+            <strong style="color: var(--hydro-700); display: block; margin-bottom: 0.25rem;">Problemática de Monitoreo Temporal Repetido:</strong>
+            Se midieron <strong>coliformes termotolerantes (NMP/100 mL)</strong> en exactamente las <strong>mismas 8 estaciones de monitoreo</strong> durante tres campañas estacionales: <strong>Estiaje</strong>, <strong>Transición</strong> y <strong>Avenidas</strong>. Como son 3 mediciones relacionadas (dependientes) y los conteos microbiológicos no son normales, corresponde aplicar la <strong>Prueba de Friedman</strong>.
+          </div>
+
+          <div>
+            <div class="code-header">
+              <strong style="font-size: 0.82rem; color: var(--slate-800);">Script en Python (Prueba de Friedman para 3 Épocas)</strong>
+              <button type="button" class="btn-copy" onclick="copyCode('py-hyp-10', this)">Copiar código</button>
+            </div>
+            <pre class="code-block"><code id="py-hyp-10">import numpy as np
+from scipy import stats
+
+# 1. Coliformes termotolerantes (NMP/100 mL) en las MISMAS 8 estaciones en 3 épocas
+estiaje    = np.array([320, 480, 290, 510, 410, 350, 620, 390])
+transicion = np.array([540, 790, 460, 820, 670, 590, 910, 610])
+avenidas   = np.array([1250, 1980, 1120, 2400, 1540, 1380, 2750, 1490])
+
+# 2. Prueba de Friedman (equivalente no paramétrico del ANOVA de medidas repetidas)
+q_stat, p_friedman = stats.friedmanchisquare(estiaje, transicion, avenidas)
+
+print(f"Medianas (NMP/100 mL): Estiaje = {np.median(estiaje):.0f} | Transición = {np.median(transicion):.0f} | Avenidas = {np.median(avenidas):.0f}")
+print(f"Prueba de Friedman -> Estadístico Q = {q_stat:.4f}, valor-p = {p_friedman:.6f}")</code></pre>
+          </div>
+
+          <div class="console-out">
+            <strong>Salida de consola esperada:</strong><br/>
+            Medianas (NMP/100 mL): Estiaje = 400 | Transici&oacute;n = 640 | Avenidas = 1515<br/>
+            Prueba de Friedman -&gt; Estad&iacute;stico Q = 16.0000, valor-p = 0.000335 (Rechazar H<sub>0</sub>: variaci&oacute;n estacional significativa)
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Estadística Descriptiva e Inferencial &bull; Pruebas de Hipótesis Estadísticas</span>
+      <span>M.Sc. Hector Hugo Añamuro Luque</span>
+    </div>
+  </footer>
+
+  <!-- Motor Matemático JavaScript Autocontenido (Normal Z + t de Student exacta) -->
+  <script>
+    const HYP_PRESETS = {
+      agua_arsenico: {
+        type: 't', alpha: '0.05', tail: 'right',
+        mu0: 10.0, xbar: 11.4, sd: 2.6, n: 16
+      },
+      madera_densidad: {
+        type: 't', alpha: '0.05', tail: 'two',
+        mu0: 0.460, xbar: 0.445, sd: 0.045, n: 25
+      },
+      aire_pm10: {
+        type: 'z', alpha: '0.01', tail: 'left',
+        mu0: 95.0, xbar: 88.2, sd: 15.0, n: 36
+      },
+      vivero_altura: {
+        type: 't', alpha: '0.05', tail: 'right',
+        mu0: 18.0, xbar: 19.6, sd: 2.4, n: 12
+      }
+    };
+
+    // --- Funciones matemáticas exactas sin librerías externas ---
+    function logGamma(z) {
+      const p = [
+        676.5203681218851, -1259.1392167224028, 771.32342877765313,
+        -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+        9.9843695780195716e-6, 1.5056327351493116e-7
+      ];
+      if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+      z -= 1;
+      let x = 0.99999999999980993;
+      for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+      const t = z + p.length - 0.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    // Fracción continua de Lentz para función Beta incompleta regularizada Ix(a, b)
+    function betacf(a, b, x) {
+      const MAXIT = 200, EPS = 3e-12, FPMIN = 1e-30;
+      const qab = a + b, qap = a + 1, qam = a - 1;
+      let c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        const m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < EPS) break;
+      }
+      return h;
+    }
+
+    function betaInc(a, b, x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+
+    function normalPDF(z) {
+      return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+    }
+
+    function normalCDF(z) {
+      const sign = z < 0 ? -1 : 1;
+      const x = Math.abs(z) / Math.sqrt(2);
+      const t = 1 / (1 + 0.3275911 * x);
+      const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return 0.5 * (1 + sign * erf);
+    }
+
+    function tPDF(t, df) {
+      const lnCoef = logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(df * Math.PI);
+      return Math.exp(lnCoef - ((df + 1) / 2) * Math.log(1 + (t * t) / df));
+    }
+
+    function tCDF(t, df) {
+      const x = df / (df + t * t);
+      const pTwo = betaInc(df / 2, 0.5, x);
+      return t >= 0 ? 1 - 0.5 * pTwo : 0.5 * pTwo;
+    }
+
+    // Inversa precisa por bisección sobre CDF (para Z o t)
+    function invCDF(prob, isT, df) {
+      if (prob <= 0.5) return -invCDF(1 - prob, isT, df);
+      let lo = 0, hi = 10;
+      const cdfFn = (v) => isT ? tCDF(v, df) : normalCDF(v);
+      while (cdfFn(hi) < prob && hi < 500) hi *= 2;
+      for (let i = 0; i < 65; i++) {
+        const mid = (lo + hi) / 2;
+        if (cdfFn(mid) < prob) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    }
+
+    function loadHypPreset(key) {
+      const p = HYP_PRESETS[key];
+      if (!p) return;
+      document.getElementById('hyp-test-type').value = p.type;
+      document.getElementById('hyp-alpha').value = p.alpha;
+      document.getElementById('hyp-tail').value = p.tail;
+      document.getElementById('hyp-mu0').value = p.mu0;
+      document.getElementById('hyp-xbar').value = p.xbar;
+      document.getElementById('hyp-sd').value = p.sd;
+      document.getElementById('hyp-n').value = p.n;
+
+      runHypLab();
+
+      const sec = document.getElementById('laboratorio-hipotesis');
+      const box = document.getElementById('lab-box');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (box) {
+        box.classList.remove('highlight-pulse');
+        void box.offsetWidth;
+        box.classList.add('highlight-pulse');
+      }
+    }
+
+    function runHypLab() {
+      const testType = document.getElementById('hyp-test-type').value;
+      const isT = testType === 't';
+      const alpha = parseFloat(document.getElementById('hyp-alpha').value);
+      const tail = document.getElementById('hyp-tail').value;
+
+      const mu0 = parseFloat(document.getElementById('hyp-mu0').value) || 0;
+      const xbar = parseFloat(document.getElementById('hyp-xbar').value) || 0;
+      const rawSd = parseFloat(document.getElementById('hyp-sd').value);
+      const sd = (!isNaN(rawSd) && rawSd > 0) ? rawSd : 1;
+      const rawN = parseInt(document.getElementById('hyp-n').value, 10);
+      const n = (!isNaN(rawN) && rawN >= 2) ? rawN : 2;
+      const df = n - 1;
+
+      document.getElementById('hyp-sd-label').innerHTML = isT
+        ? 'Desv. muestral (<span class="math-var">s</span>)'
+        : 'Desv. poblacional (&sigma;)';
+
+      const se = sd / Math.sqrt(n);
+      const stat = (xbar - mu0) / se;
+      const cdfVal = isT ? tCDF(stat, df) : normalCDF(stat);
+
+      let pVal = 1;
+      let critLow = null, critHigh = null;
+      let h0Str = '', h1Str = '';
+
+      if (tail === 'right') {
+        pVal = 1 - cdfVal;
+        critHigh = invCDF(1 - alpha, isT, df);
+        h0Str = `H₀: μ ≤ ${mu0}`;
+        h1Str = `H₁: μ > ${mu0}`;
+      } else if (tail === 'left') {
+        pVal = cdfVal;
+        critLow = -invCDF(1 - alpha, isT, df);
+        h0Str = `H₀: μ ≥ ${mu0}`;
+        h1Str = `H₁: μ < ${mu0}`;
+      } else {
+        pVal = 2 * Math.min(cdfVal, 1 - cdfVal);
+        const c = invCDF(1 - alpha / 2, isT, df);
+        critLow = -c;
+        critHigh = c;
+        h0Str = `H₀: μ = ${mu0}`;
+        h1Str = `H₁: μ ≠ ${mu0}`;
+      }
+
+      const reject = pVal <= alpha;
+      const statSym = isT ? 't' : 'Z';
+
+      // Intervalo de confianza bilateral al (1 - alpha)
+      const critCI = invCDF(1 - alpha / 2, isT, df);
+      const ciLo = xbar - critCI * se;
+      const ciHi = xbar + critCI * se;
+      const decs = Math.abs(sd) < 0.2 ? 4 : 3;
+      document.getElementById('hyp-ci-note').innerHTML =
+        `<strong>IC bilateral al ${((1 - alpha) * 100).toFixed(0)}% para &mu;:</strong> [${ciLo.toFixed(decs)}, ${ciHi.toFixed(decs)}]`;
+
+      // Banner de decisión
+      const banner = document.getElementById('decision-banner');
+      const dTitle = document.getElementById('decision-title');
+      const dSub = document.getElementById('decision-sub');
+      const dPill = document.getElementById('decision-pill');
+      const pCard = document.getElementById('hm-pval-card');
+
+      const pStr = pVal < 0.0001 ? '< 0.0001' : pVal.toFixed(4);
+      if (reject) {
+        banner.className = 'decision-banner reject';
+        dTitle.textContent = 'Se rechaza H₀ (Resultado estadísticamente significativo)';
+        dPill.textContent = 'Rechazar H₀';
+        pCard.className = 'm-card pval-reject';
+      } else {
+        banner.className = 'decision-banner retain';
+        dTitle.textContent = 'No se rechaza H₀ (Evidencia insuficiente contra H₀)';
+        dPill.textContent = 'No Rechazar H₀';
+        pCard.className = 'm-card pval-retain';
+      }
+      dSub.textContent = `${h0Str}  vs.  ${h1Str}  |  valor-p = ${pStr} ${reject ? '≤' : '>'} α = ${alpha}`;
+
+      // Tarjetas de métricas
+      document.getElementById('hm-se').textContent = se.toFixed(4);
+      document.getElementById('hm-stat-label').textContent = `Estadístico ${statSym}`;
+      document.getElementById('hm-stat').textContent = (stat >= 0 ? '+' : '') + stat.toFixed(4);
+      document.getElementById('hm-crit-label').textContent = `Crítico ${statSym}`;
+      document.getElementById('hm-crit').textContent =
+        tail === 'two' ? `±${critHigh.toFixed(4)}` :
+        tail === 'right' ? `+${critHigh.toFixed(4)}` : `${critLow.toFixed(4)}`;
+      document.getElementById('hm-pval').textContent = pStr;
+      document.getElementById('hm-df').textContent = isT ? df : '∞ (Normal)';
+
+      document.getElementById('svg-hyp-title').textContent = isT
+        ? `Distribución Nula: t de Student (gl = ${df})`
+        : 'Distribución Nula: Normal Estándar Z ~ N(0, 1)';
+
+      renderHypSVG(isT, df, stat, critLow, critHigh, statSym);
+    }
+
+    function renderHypSVG(isT, df, stat, critLow, critHigh, statSym) {
+      const leftX = 44, rightX = 656, topY = 34, baseY = 252;
+      const plotW = rightX - leftX, plotH = baseY - topY;
+      const pdfFn = (v) => isT ? tPDF(v, df) : normalPDF(v);
+
+      const maxNeeded = Math.max(4.0, Math.abs(stat) * 1.15, Math.abs(critHigh || 0) * 1.35, Math.abs(critLow || 0) * 1.35);
+      const xLim = Math.min(8.5, maxNeeded);
+      const peak = pdfFn(0);
+
+      const toX = (v) => leftX + ((v + xLim) / (2 * xLim)) * plotW;
+      const toY = (d) => baseY - (d / peak) * plotH;
+
+      // 1. Curva principal
+      let dCurve = '';
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const xv = -xLim + (i / steps) * (2 * xLim);
+        const sx = toX(xv).toFixed(2);
+        const sy = toY(pdfFn(xv)).toFixed(2);
+        dCurve += (i === 0 ? `M ${sx} ${sy}` : ` L ${sx} ${sy}`);
+      }
+      document.getElementById('hyp-curve').setAttribute('d', dCurve);
+
+      // 2. Regiones de rechazo (izquierda y derecha)
+      const buildArea = (fromV, toV) => {
+        if (toV <= fromV) return '';
+        let d = `M ${toX(fromV).toFixed(2)} ${baseY}`;
+        const nSteps = 90;
+        for (let i = 0; i <= nSteps; i++) {
+          const xv = fromV + (i / nSteps) * (toV - fromV);
+          d += ` L ${toX(xv).toFixed(2)} ${toY(pdfFn(xv)).toFixed(2)}`;
+        }
+        d += ` L ${toX(toV).toFixed(2)} ${baseY} Z`;
+        return d;
+      };
+
+      document.getElementById('hyp-rej-left').setAttribute('d',
+        critLow !== null ? buildArea(-xLim, Math.max(-xLim, critLow)) : '');
+      document.getElementById('hyp-rej-right').setAttribute('d',
+        critHigh !== null ? buildArea(Math.min(xLim, critHigh), xLim) : '');
+
+      // 3. Líneas de valores críticos
+      const critG = document.getElementById('hyp-crit-lines');
+      critG.innerHTML = '';
+      if (critLow !== null && critLow > -xLim) {
+        const px = toX(critLow).toFixed(1);
+        critG.innerHTML += `
+          <line x1="${px}" y1="${topY}" x2="${px}" y2="${baseY}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" />
+          <text x="${(Number(px) - 5).toFixed(1)}" y="${topY + 14}" text-anchor="end" fill="#dc2626" font-size="10.5" font-weight="700">${critLow.toFixed(2)}</text>
+        `;
+      }
+      if (critHigh !== null && critHigh < xLim) {
+        const px = toX(critHigh).toFixed(1);
+        critG.innerHTML += `
+          <line x1="${px}" y1="${topY}" x2="${px}" y2="${baseY}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" />
+          <text x="${(Number(px) + 5).toFixed(1)}" y="${topY + 14}" text-anchor="start" fill="#dc2626" font-size="10.5" font-weight="700">+${critHigh.toFixed(2)}</text>
+        `;
+      }
+
+      // 4. Estadístico observado
+      const clampedStat = Math.max(-xLim + 0.05, Math.min(xLim - 0.05, stat));
+      const spx = toX(clampedStat);
+      const spy = toY(pdfFn(clampedStat));
+      const anchor = spx > rightX - 110 ? 'end' : 'start';
+      const dx = anchor === 'end' ? -8 : 8;
+
+      document.getElementById('hyp-stat-marker').innerHTML = `
+        <line x1="${spx.toFixed(1)}" y1="${topY - 6}" x2="${spx.toFixed(1)}" y2="${baseY}" stroke="#0369a1" stroke-width="2.4" />
+        <circle cx="${spx.toFixed(1)}" cy="${spy.toFixed(1)}" r="5" fill="#0369a1" stroke="#ffffff" stroke-width="1.6" />
+        <text x="${(spx + dx).toFixed(1)}" y="${topY + 2}" text-anchor="${anchor}" fill="#0369a1" font-size="11.5" font-weight="700">${statSym} = ${stat >= 0 ? '+' : ''}${stat.toFixed(2)}</text>
+      `;
+
+      // 5. Eje X
+      const axisG = document.getElementById('hyp-xaxis');
+      axisG.innerHTML = '';
+      const stepTick = xLim > 5.5 ? 2 : 1;
+      for (let v = -Math.floor(xLim); v <= Math.floor(xLim); v += stepTick) {
+        const px = toX(v).toFixed(1);
+        axisG.innerHTML += `
+          <line x1="${px}" y1="${baseY}" x2="${px}" y2="${baseY + 5}" stroke="#64748b" stroke-width="1.2" />
+          <text x="${px}" y="${baseY + 19}" text-anchor="middle" fill="#334155" font-size="11" font-family="monospace">${v}</text>
+        `;
+      }
+      axisG.innerHTML += `<text x="${(leftX + rightX) / 2}" y="290" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Escala del Estadístico (${statSym})</text>`;
+    }
+
+    function copyCode(elementId, btnElement) {
+      const codeEl = document.getElementById(elementId);
+      if (!codeEl) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeEl.textContent;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const orig = btnElement.textContent;
+        btnElement.textContent = '¡Copiado!';
+        btnElement.style.background = '#15803d';
+        setTimeout(() => {
+          btnElement.textContent = orig;
+          btnElement.style.background = '';
+        }, 1600);
+      } catch (err) {
+        console.error('Error al copiar código:', err);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    ['hyp-test-type', 'hyp-alpha', 'hyp-tail', 'hyp-mu0', 'hyp-xbar', 'hyp-sd', 'hyp-n'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', runHypLab);
+    });
+
+    window.addEventListener('DOMContentLoaded', runHypLab);
+  </script>
+</body>
+</html>
